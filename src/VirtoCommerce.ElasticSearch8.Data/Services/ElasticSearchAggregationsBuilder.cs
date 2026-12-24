@@ -64,6 +64,11 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
                     keywordProperty.Fields?.TryGetProperty("raw", out _) == true);
         }
 
+        private static bool HasOnlyNullValues(TermAggregationRequest request)
+        {
+            return request.Values?.Count > 0 && request.Values.All(x => x == null);
+        }
+
         protected virtual void AddTermAggregationRequest(IDictionary<string, Aggregation> container,
             string aggregationId,
             string field,
@@ -80,6 +85,11 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
 
             if (!string.IsNullOrEmpty(field))
             {
+                if (HasOnlyNullValues(termAggregationRequest))
+                {
+                    return;
+                }
+
                 termsAggregation = new TermsAggregation
                 {
                     Field = field,
@@ -88,13 +98,7 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
 
                 if (termAggregationRequest.Values?.Any() == true)
                 {
-                    var values = termAggregationRequest.Values.Where(x => x != null).ToArray();
-                    if (values.Length == 0)
-                    {
-                        return;
-                    }
-
-                    termsAggregation.Include = new TermsInclude(values);
+                    termsAggregation.Include = new TermsInclude(termAggregationRequest.Values.Where(x => x != null).ToArray());
                 }
             }
 
