@@ -22,7 +22,7 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
                 case IdsFilter idsFilter:
                     if (CanCreateIdsFilter(idsFilter))
                     {
-                        result = CreateIdsFilter(idsFilter);
+                        result = CreateIdsFilter(RemoveNullValues(idsFilter));
                     }
 
                     break;
@@ -30,9 +30,10 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
                 case TermFilter termFilter:
                     if (CanCreateTermFilter(termFilter))
                     {
-                        result = HasWildcardValue(termFilter)
-                            ? CreateWildcardTermFilter(termFilter, availableFields)
-                            : CreateTermFilter(termFilter, availableFields);
+                        var termFilterWithoutNulls = RemoveNullValues(termFilter);
+                        result = HasWildcardValue(termFilterWithoutNulls)
+                            ? CreateWildcardTermFilter(termFilterWithoutNulls, availableFields)
+                            : CreateTermFilter(termFilterWithoutNulls, availableFields);
                     }
 
                     break;
@@ -318,5 +319,31 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
         private static bool CanCreateGeoDistanceFilter(GeoDistanceFilter geoDistanceFilter) => geoDistanceFilter.Location != null;
 
         private static bool CanCreateWildcardTermFilter(WildCardTermFilter wildcardTermFilter) => wildcardTermFilter.Value != null;
+
+        private static TermFilter RemoveNullValues(TermFilter filter)
+        {
+            if (!filter.Values.Contains(null))
+            {
+                return filter;
+            }
+
+            var result = (TermFilter)filter.Clone();
+            result.Values = filter.Values.Where(x => x != null).ToList();
+
+            return result;
+        }
+
+        private static IdsFilter RemoveNullValues(IdsFilter filter)
+        {
+            if (!filter.Values.Contains(null))
+            {
+                return filter;
+            }
+
+            var result = (IdsFilter)filter.Clone();
+            result.Values = filter.Values.Where(x => x != null).ToList();
+
+            return result;
+        }
     }
 }

@@ -88,7 +88,13 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
 
                 if (termAggregationRequest.Values?.Any() == true)
                 {
-                    termsAggregation.Include = new TermsInclude(termAggregationRequest.Values);
+                    var values = termAggregationRequest.Values.Where(x => x != null).ToArray();
+                    if (values.Length == 0)
+                    {
+                        return;
+                    }
+
+                    termsAggregation.Include = new TermsInclude(values);
                 }
             }
 
