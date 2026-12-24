@@ -327,7 +327,7 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
                 return filter;
             }
 
-            var result = (TermFilter)filter.Clone();
+            var result = filter.CloneTyped();
             result.Values = filter.Values.Where(x => x != null).ToList();
 
             return result;
@@ -340,7 +340,7 @@ namespace VirtoCommerce.ElasticSearch8.Data.Services
                 return filter;
             }
 
-            var result = (IdsFilter)filter.Clone();
+            var result = filter.CloneTyped();
             result.Values = filter.Values.Where(x => x != null).ToList();
 
             return result;
